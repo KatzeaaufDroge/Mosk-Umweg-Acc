@@ -1,18 +1,19 @@
 import { ArrowRight } from 'lucide-react';
 import type { IdealFor } from '../../data/seiten';
-import { optimizedSrc, optimizedSrcSet } from '../../lib/images';
+import { fokusStyle, optimizedSrc, optimizedSrcSet } from '../../lib/images';
 
 interface ServiceCardProps {
   title: string;
   description: string;
   idealFor: IdealFor[];
   image: string;
+  imageFokus?: string;
   icon?: string;
   // Aufgeklappt: die "Ideal für"-Punkte stehen dann als eigene Karten darunter
   expanded?: boolean;
 }
 
-export function ServiceCard({ title, description, idealFor, image, icon, expanded = false }: ServiceCardProps) {
+export function ServiceCard({ title, description, idealFor, image, imageFokus, icon, expanded = false }: ServiceCardProps) {
   return (
     <div className="group rounded-xl overflow-hidden bg-[#171717] hover:shadow-2xl hover:shadow-brand/10 transition-shadow duration-300 h-full flex flex-col">
       <div className="aspect-video overflow-hidden bg-gray-900">
@@ -22,6 +23,7 @@ export function ServiceCard({ title, description, idealFor, image, icon, expande
           sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
           alt={title}
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          style={fokusStyle(imageFokus)}
           loading="lazy"
         />
       </div>

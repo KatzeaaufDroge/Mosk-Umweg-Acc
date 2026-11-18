@@ -163,6 +163,7 @@ export function ServiceExplorer({ services, kundentyp }: ServiceExplorerProps) {
                     description={service.description}
                     idealFor={service.idealFor}
                     image={service.image}
+                    imageFokus={service.imageFokus}
                     icon={service.icon}
                     expanded={selected?.id === service.id}
                   />

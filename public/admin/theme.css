@@ -340,7 +340,7 @@ body:not(.mg-dash) [class*="ControlHint"] {
 }
 
 /* Feld selbst (Text, Textbereich, Box um Schalter/Bild/Liste) */
-body:not(.mg-dash) [class*="-ControlContainer"] > :not([class*="ControlTopbar"]):not([class*="ControlHint"]):not(.mg-hidden-field) {
+body:not(.mg-dash) [class*="-ControlContainer"] > :not([class*="ControlTopbar"]):not([class*="ControlHint"]):not(.mg-hidden-field):not(.mg-bild) {
   border: 1px solid var(--ed-line) !important;
   border-radius: 12px !important;
   background: var(--ed-card) !important;
@@ -369,7 +369,7 @@ body:not(.mg-dash) [class*="-ControlContainer"] > textarea:hover {
 
 body:not(.mg-dash) [class*="-ControlContainer"] > input:focus,
 body:not(.mg-dash) [class*="-ControlContainer"] > textarea:focus,
-body:not(.mg-dash) [class*="-ControlContainer"]:focus-within > :not([class*="ControlTopbar"]):not([class*="ControlHint"]):not(.mg-hidden-field) {
+body:not(.mg-dash) [class*="-ControlContainer"]:focus-within > :not([class*="ControlTopbar"]):not([class*="ControlHint"]):not(.mg-hidden-field):not(.mg-bild) {
   border-color: rgba(85, 160, 65, 0.7) !important;
   box-shadow: 0 0 0 3px rgba(85, 160, 65, 0.15) !important;
   outline: none;
@@ -589,4 +589,26 @@ body:not(.mg-dash) [class*="-ControlContainer"] > .mg {
   body:not(.mg-dash) [class*="ControlPaneContainer"] {
     padding: 20px 14px 48px !important;
   }
+}
+
+/* Bildfeld mit Ausschnitt (galerie-widget.js, widget "bild"): die Box liefert
+   das innere Decap-Bildfeld, der Knopf sitzt darunter */
+body:not(.mg-dash) .mg-bild {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+/* Das innere Decap-Bildfeld bekommt dieselbe dunkle Box wie andere Felder */
+body:not(.mg-dash) .mg-bild > :first-child {
+  align-self: stretch;
+  border: 1px solid var(--ed-line) !important;
+  border-radius: 12px !important;
+  background: var(--ed-card) !important;
+  color: var(--ed-text) !important;
+  box-shadow: none !important;
+}
+
+body:not(.mg-dash) .mg-bild .mg-cropbtn--feld {
+  margin: 10px 0 0;
 }

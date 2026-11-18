@@ -136,6 +136,8 @@
   .mg-ghead .mg-btn--ghost:hover{border-color:var(--g)}
   .mg-cropbtn{position:absolute;left:6px;bottom:6px;border:0;border-radius:999px;background:rgba(0,0,0,.68);color:#fff;font-size:12px;font-weight:600;padding:5px 10px;opacity:.9}
   .mg-cropbtn:hover{background:var(--g2);opacity:1}
+  .mg-cropbtn--feld{position:static;display:inline-flex;margin:0 16px 16px;padding:7px 14px;font-size:13px;background:rgba(85,160,65,.14);color:#8fd17a;border:1px solid rgba(85,160,65,.4)}
+  .mg-cropbtn--feld:hover{color:#fff}
   .mg-cropov{position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;gap:18px;padding:20px;background:#0c0f0c;color:#e9ece8;overflow:auto}
   .mg-crophead h2{margin:0;font-size:20px;font-weight:700;color:#fff}
   .mg-crophead p{margin:4px 0 0;font-size:14px;color:#9aa39a}
@@ -539,9 +541,302 @@
     return m ? [clampFokus(+m[1]), clampFokus(+m[2])] : [50, 50];
   }
 
+  // Rahmen je Einsatzort, gemessen auf der Website. Bei mehreren Bildschirm-
+  // größen gilt die mit dem stärksten Zuschnitt: was dort zu sehen ist, ist
+  // überall zu sehen.
+  var RAHMEN = {
+    // Startseite: Monitor mit Browser ~2:1 (Laptop 1,8:1), Handy 9:19,5
+    startseite: [
+      { label: 'Computer', ratio: 2 },
+      { label: 'Handy', ratio: 9 / 19.5 },
+    ],
+    // service-card.tsx: aspect-video, auf allen Geräten gleich
+    'service-karte': [{ label: 'Service-Karte', ratio: 16 / 9 }],
+    // Kontakt-Bereich: Laptop ~1,3:1, Monitor ~1,7:1; Handy sehr schmal (Formular untereinander)
+    kontakt: [
+      { label: 'Computer', ratio: 1.3 },
+      { label: 'Handy', ratio: 0.22 },
+    ],
+  };
+
+  /* ---------- Ausschnitt-Dialog: Bild im Rahmen schieben (wie Instagram) ----------
+     props: src, path (Original, falls die Webversion fehlt), frames
+     [{label, ratio|null}], fokus ("50% 12%"), title (Text über dem Bild oder
+     null), onSave(fokus|null), onCancel */
+
+  var CropDialog = createClass({
+    getInitialState: function () {
+      return { fokus: parseFokus(this.props.fokus), natural: null };
+    },
+
+    componentDidMount: function () {
+      var self = this;
+      document.body.style.overflow = 'hidden';
+      this.onKey = function (e) {
+        if (e.key === 'Escape') self.props.onCancel();
+      };
+      window.addEventListener('keydown', this.onKey);
+    },
+
+    componentWillUnmount: function () {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', this.onKey);
+    },
+
+    save: function () {
+      var f = this.state.fokus;
+      this.props.onSave(f[0] === 50 && f[1] === 50 ? null : f[0] + '% ' + f[1] + '%');
+    },
+
+    drag: function (e) {
+      var nat = this.state.natural;
+      if (!nat) return;
+      e.preventDefault();
+      var self = this;
+      var el = e.currentTarget;
+      var rect = el.getBoundingClientRect();
+      var scale = Math.max(rect.width / nat.w, rect.height / nat.h);
+      var overX = nat.w * scale - rect.width;
+      var overY = nat.h * scale - rect.height;
+      var startX = e.clientX;
+      var startY = e.clientY;
+      var start = this.state.fokus;
+      var move = function (ev) {
+        self.setState({
+          fokus: [
+            overX > 1 ? clampFokus(start[0] - ((ev.clientX - startX) / overX) * 100) : start[0],
+            overY > 1 ? clampFokus(start[1] - ((ev.clientY - startY) / overY) * 100) : start[1],
+          ],
+        });
+      };
+      var end = function () {
+        el.removeEventListener('pointermove', move);
+        el.removeEventListener('pointerup', end);
+        el.removeEventListener('pointercancel', end);
+      };
+      el.setPointerCapture(e.pointerId);
+      el.addEventListener('pointermove', move);
+      el.addEventListener('pointerup', end);
+      el.addEventListener('pointercancel', end);
+    },
+
+    key: function (e) {
+      var d = { ArrowLeft: [-2, 0], ArrowRight: [2, 0], ArrowUp: [0, -2], ArrowDown: [0, 2] }[e.key];
+      if (!d) return;
+      e.preventDefault();
+      var f = this.state.fokus;
+      this.setState({ fokus: [clampFokus(f[0] + d[0]), clampFokus(f[1] + d[1])] });
+    },
+
+    render: function () {
+      var self = this;
+      var path = this.props.path;
+      var title = this.props.title;
+      var nat = this.state.natural;
+      var natRatio = nat ? nat.w / nat.h : 1;
+      var frames = this.props.frames.map(function (f) {
+        return { label: f.label, whole: f.ratio === null, r: f.ratio === null ? natRatio : f.ratio };
+      });
+      var f = this.state.fokus;
+      var pos = f[0] + '% ' + f[1] + '%';
+
+      // Alle Rahmen gleich hoch nebeneinander, am Handy untereinander;
+      // sehr schmale Rahmen (Kontakt am Handy) nicht höher als der Platz
+      var avail = Math.min(window.innerWidth - 40, 1100);
+      var narrow = window.innerWidth < 760;
+      var sum = frames.reduce(function (a, x) {
+        return a + x.r;
+      }, 0);
+      var height = Math.min(window.innerHeight - 230, (avail - (frames.length - 1) * 20) / sum);
+
+      return h(
+        'div',
+        { className: 'mg mg-cropov', role: 'dialog', 'aria-modal': true, 'aria-label': 'Bildausschnitt wählen' },
+        h(
+          'div',
+          { className: 'mg-crophead' },
+          h('h2', null, 'Ausschnitt wählen'),
+          h('p', null, 'Schiebe das Bild im Rahmen. Größere Bildschirme zeigen etwas mehr drumherum.'),
+        ),
+        h(
+          'div',
+          { className: 'mg-cropstage' + (narrow ? ' narrow' : '') },
+          frames.map(function (fr) {
+            var w = narrow ? Math.min(avail, 320 * fr.r, (window.innerHeight - 260) * fr.r) : height * fr.r;
+            var hgt = w / fr.r;
+            return h(
+              'figure',
+              { key: fr.label, className: 'mg-cropfig' },
+              h(
+                'div',
+                {
+                  className: 'mg-cropframe' + (fr.whole ? ' whole' : '') + (title ? ' hero' : ''),
+                  style: { width: w, height: hgt },
+                  tabIndex: fr.whole ? undefined : 0,
+                  role: fr.whole ? undefined : 'slider',
+                  'aria-label': fr.whole ? undefined : fr.label + ': Bild schieben',
+                  'aria-valuetext': fr.whole ? undefined : pos,
+                  onPointerDown: fr.whole ? undefined : self.drag,
+                  onKeyDown: fr.whole ? undefined : self.key,
+                },
+                h('img', {
+                  src: self.props.src,
+                  alt: '',
+                  draggable: false,
+                  style: { objectPosition: pos },
+                  onLoad: function (e) {
+                    if (!self.state.natural) self.setState({ natural: { w: e.target.naturalWidth, h: e.target.naturalHeight } });
+                  },
+                  onError: function (e) {
+                    if (path && e.target.src.indexOf('/gallery/_w/') !== -1) e.target.src = path;
+                  },
+                }),
+                // Startseite: Titel liegt auf dem Bild, soll beim Schieben sichtbar sein
+                title ? h('span', { className: 'mg-croptitle', style: { fontSize: Math.min(hgt, w) * 0.08 } }, title) : null,
+              ),
+              h('figcaption', null, fr.label, fr.whole ? h('small', null, 'Ganzes Bild, nichts wird abgeschnitten') : null),
+            );
+          }),
+        ),
+        h(
+          'div',
+          { className: 'mg-cropfoot' },
+          h(
+            'button',
+            {
+              type: 'button',
+              className: 'mg-link',
+              onClick: function () {
+                self.setState({ fokus: [50, 50] });
+              },
+            },
+            'Zurück zur Mitte',
+          ),
+          h('div', { className: 'mg-spacer' }),
+          h('button', { type: 'button', className: 'mg-btn mg-btn--ghost', onClick: this.props.onCancel }, 'Abbrechen'),
+          h('button', { type: 'button', className: 'mg-btn mg-btn--primary', onClick: this.save }, 'Fertig'),
+        ),
+      );
+    },
+  });
+
+  /* ---------- Einzelnes Bildfeld mit Ausschnitt ("bild") ----------
+     Normales Decap-Bildfeld plus Knopf "Ausschnitt wählen". Der Ausschnitt
+     steht in einem eigenen Feld daneben (widget "fokus", z.B. "fokus" oder
+     "hintergrund_fokus"); beide müssen im selben Objekt liegen.
+     config: rahmen: startseite | service-karte | kontakt */
+
+  var ImageControl = CMS.getWidget('image').control;
+  var FOKUS_EVENT = 'mg-fokus-set';
+
+  // Nächstes Ausschnitt-Feld im selben Objekt (bei Listen: dieselbe Karte)
+  function findFokusSlot(el) {
+    for (var p = el && el.parentElement; p; p = p.parentElement) {
+      var slot = p.querySelector('.mg-fokus-slot');
+      if (slot) return slot;
+    }
+    return null;
+  }
+
+  var BildControl = createClass({
+    getInitialState: function () {
+      return { crop: false, url: null, fokus: null };
+    },
+
+    // Das innere Bildfeld braucht jede Änderung (u.a. Auswahl aus der Mediathek)
+    shouldComponentUpdate: function () {
+      return true;
+    },
+
+    openCrop: function () {
+      var self = this;
+      var path = this.props.value;
+      var slot = findFokusSlot(this.rootEl);
+      var start = function (url) {
+        self.setState({ crop: true, url: url, fokus: slot ? slot.getAttribute('data-value') : null });
+      };
+      // frisch hochgeladen = nur als blob: im Browser vorhanden
+      Promise.resolve(this.props.getAsset ? this.props.getAsset(path, this.props.field) : null)
+        .then(function (asset) {
+          var url = asset ? String(asset) : '';
+          start(url.indexOf('blob:') === 0 ? url : previewUrl(path, 1400));
+        })
+        .catch(function () {
+          start(previewUrl(path, 1400));
+        });
+    },
+
+    saveCrop: function (fokus) {
+      var slot = findFokusSlot(this.rootEl);
+      this.setState({ crop: false });
+      if (slot) slot.dispatchEvent(new CustomEvent(FOKUS_EVENT, { detail: fokus || '' }));
+    },
+
+    render: function () {
+      var self = this;
+      var rahmen = RAHMEN[this.props.field.get('rahmen')] || RAHMEN['service-karte'];
+      return h(
+        'div',
+        {
+          className: 'mg-bild',
+          ref: function (el) {
+            self.rootEl = el;
+          },
+        },
+        h(ImageControl, this.props),
+        this.props.value
+          ? h(
+              'button',
+              { type: 'button', className: 'mg-cropbtn mg-cropbtn--feld', onClick: this.openCrop },
+              'Ausschnitt wählen',
+            )
+          : null,
+        this.state.crop
+          ? h(CropDialog, {
+              src: this.state.url,
+              path: this.props.value,
+              frames: rahmen,
+              fokus: this.state.fokus,
+              title: null,
+              onSave: this.saveCrop,
+              onCancel: function () {
+                self.setState({ crop: false });
+              },
+            })
+          : null,
+      );
+    },
+  });
+
+  // Unsichtbares Feld, das den Ausschnitt eines "bild"-Felds speichert
+  var FokusControl = createClass({
+    componentDidMount: function () {
+      var self = this;
+      this.onSet = function (e) {
+        self.props.onChange(e.detail);
+      };
+      this.el.addEventListener(FOKUS_EVENT, this.onSet);
+    },
+
+    componentWillUnmount: function () {
+      this.el.removeEventListener(FOKUS_EVENT, this.onSet);
+    },
+
+    render: function () {
+      var self = this;
+      return h('div', {
+        className: 'mg-hidden-field mg-fokus-slot',
+        'data-value': this.props.value || '',
+        ref: function (el) {
+          self.el = el;
+        },
+      });
+    },
+  });
+
   var GalerieControl = createClass({
     getInitialState: function () {
-      return Object.assign({ open: false, selected: null, mobile: false, urls: {}, vorlagen: [], crop: null, cropFokus: [50, 50], cropNatural: null }, this.entryState(this.props.entry));
+      return Object.assign({ open: false, selected: null, mobile: false, urls: {}, vorlagen: [], crop: null }, this.entryState(this.props.entry));
     },
 
     entryState: function (entry) {
@@ -570,9 +865,8 @@
         if (e.detail) self.initHandy();
       };
       this.onKey = function (e) {
-        if (e.key !== 'Escape') return;
-        if (self.state.crop !== null) self.closeCrop(false);
-        else if (self.state.open) self.close();
+        // Escape im Ausschnitt-Dialog erledigt der Dialog selbst
+        if (e.key === 'Escape' && self.state.open && self.state.crop === null) self.close();
       };
       window.addEventListener(LAYOUT_CHANGED, this.onLayout);
       window.addEventListener(LAYOUT_HANDY_CHANGED, this.onLayoutHandy);
@@ -877,33 +1171,22 @@
       );
     },
 
-    /* ----- Bildausschnitt: Rahmen wie auf der Website, Bild darin schieben ----- */
+    /* ----- Bildausschnitt (Dialog siehe CropDialog) ----- */
 
     openCrop: function (i) {
-      document.body.style.overflow = 'hidden';
-      this.setState({ crop: i, cropFokus: parseFokus(this.props.value.getIn([i, 'fokus'])), cropNatural: null });
+      this.setState({ crop: i });
     },
 
-    closeCrop: function (save) {
+    saveCrop: function (fokus) {
       var i = this.state.crop;
-      document.body.style.overflow = '';
       this.setState({ crop: null });
-      if (!save) return;
-      var f = this.state.cropFokus;
       // Mitte = Standard, dann bleibt die Datei ohne Zusatzfeld
-      this.props.onChange(
-        f[0] === 50 && f[1] === 50 ? this.props.value.deleteIn([i, 'fokus']) : this.props.value.setIn([i, 'fokus'], f[0] + '% ' + f[1] + '%'),
-      );
+      this.props.onChange(fokus ? this.props.value.setIn([i, 'fokus'], fokus) : this.props.value.deleteIn([i, 'fokus']));
     },
 
     // Rahmen wie auf der Website; ratio null = Mosaik, ganzes Bild ohne Zuschnitt
     cropFrames: function (i, item) {
-      if (this.einfach()) {
-        return [
-          { label: 'Computer', ratio: 16 / 9 },
-          { label: 'Handy', ratio: 9 / 19.5 },
-        ];
-      }
+      if (this.einfach()) return RAHMEN.startseite;
       var layout = this.state.layout;
       var separat = this.state.separat;
       var layoutHandy = separat ? this.state.layoutHandy || layout : layout;
@@ -918,156 +1201,23 @@
       ];
     },
 
-    cropDrag: function (e) {
-      var nat = this.state.cropNatural;
-      if (!nat) return;
-      e.preventDefault();
-      var self = this;
-      var el = e.currentTarget;
-      var rect = el.getBoundingClientRect();
-      var scale = Math.max(rect.width / nat.w, rect.height / nat.h);
-      var overX = nat.w * scale - rect.width;
-      var overY = nat.h * scale - rect.height;
-      var startX = e.clientX;
-      var startY = e.clientY;
-      var start = this.state.cropFokus;
-      var move = function (ev) {
-        self.setState({
-          cropFokus: [
-            overX > 1 ? clampFokus(start[0] - ((ev.clientX - startX) / overX) * 100) : start[0],
-            overY > 1 ? clampFokus(start[1] - ((ev.clientY - startY) / overY) * 100) : start[1],
-          ],
-        });
-      };
-      var end = function () {
-        el.removeEventListener('pointermove', move);
-        el.removeEventListener('pointerup', end);
-        el.removeEventListener('pointercancel', end);
-      };
-      el.setPointerCapture(e.pointerId);
-      el.addEventListener('pointermove', move);
-      el.addEventListener('pointerup', end);
-      el.addEventListener('pointercancel', end);
-    },
-
-    cropKey: function (e) {
-      var d = { ArrowLeft: [-2, 0], ArrowRight: [2, 0], ArrowUp: [0, -2], ArrowDown: [0, 2] }[e.key];
-      if (!d) return;
-      e.preventDefault();
-      var f = this.state.cropFokus;
-      this.setState({ cropFokus: [clampFokus(f[0] + d[0]), clampFokus(f[1] + d[1])] });
-    },
-
     renderCrop: function (items) {
       var self = this;
       var i = this.state.crop;
       var item = items[i];
       if (!item) return null;
       var path = item.get('bild');
-      var nat = this.state.cropNatural;
-      var natRatio = nat ? nat.w / nat.h : 1;
-      var frames = this.cropFrames(i, item).map(function (f) {
-        return { label: f.label, ratio: f.ratio, whole: f.ratio === null, r: f.ratio === null ? natRatio : f.ratio };
+      return h(CropDialog, {
+        src: this.src(path, 1400),
+        path: path,
+        frames: this.cropFrames(i, item),
+        fokus: item.get('fokus'),
+        title: this.einfach() && this.props.entry ? this.props.entry.getIn(['data', 'titel']) || ' ' : null,
+        onSave: this.saveCrop,
+        onCancel: function () {
+          self.setState({ crop: null });
+        },
       });
-      var f = this.state.cropFokus;
-      var pos = f[0] + '% ' + f[1] + '%';
-      var hero = this.einfach() && this.props.entry ? this.props.entry.getIn(['data', 'titel']) || ' ' : null;
-
-      // Alle Rahmen gleich hoch nebeneinander, am Handy untereinander
-      var avail = Math.min(window.innerWidth - 40, 1100);
-      var narrow = window.innerWidth < 760;
-      var sum = frames.reduce(function (a, x) {
-        return a + x.r;
-      }, 0);
-      var height = Math.min(window.innerHeight - 230, (avail - (frames.length - 1) * 20) / sum);
-
-      return h(
-        'div',
-        { className: 'mg-cropov', role: 'dialog', 'aria-modal': true, 'aria-label': 'Bildausschnitt wählen' },
-        h(
-          'div',
-          { className: 'mg-crophead' },
-          h('div', null, h('h2', null, 'Ausschnitt wählen'), h('p', null, 'Schiebe das Bild im Rahmen. So erscheint es auf der Website.')),
-        ),
-        h(
-          'div',
-          { className: 'mg-cropstage' + (narrow ? ' narrow' : '') },
-          frames.map(function (fr) {
-            var w = narrow ? Math.min(avail, 320 * fr.r) : height * fr.r;
-            var hgt = w / fr.r;
-            return h(
-              'figure',
-              { key: fr.label, className: 'mg-cropfig' },
-              h(
-                'div',
-                {
-                  className: 'mg-cropframe' + (fr.whole ? ' whole' : '') + (hero ? ' hero' : ''),
-                  style: { width: w, height: hgt },
-                  tabIndex: fr.whole ? undefined : 0,
-                  role: fr.whole ? undefined : 'slider',
-                  'aria-label': fr.whole ? undefined : fr.label + ': Bild schieben',
-                  'aria-valuetext': fr.whole ? undefined : pos,
-                  onPointerDown: fr.whole ? undefined : self.cropDrag,
-                  onKeyDown: fr.whole ? undefined : self.cropKey,
-                },
-                h('img', {
-                  src: self.src(path, 1400),
-                  alt: '',
-                  draggable: false,
-                  style: { objectPosition: pos },
-                  onLoad: function (e) {
-                    if (!self.state.cropNatural) self.setState({ cropNatural: { w: e.target.naturalWidth, h: e.target.naturalHeight } });
-                  },
-                  onError: function (e) {
-                    if (e.target.src.indexOf('/gallery/_w/') !== -1) e.target.src = path;
-                  },
-                }),
-                // Startseite: Titel liegt auf dem Bild, soll beim Schieben sichtbar sein
-                hero ? h('span', { className: 'mg-croptitle', style: { fontSize: hgt * 0.08 } }, hero) : null,
-              ),
-              h('figcaption', null, fr.label, fr.whole ? h('small', null, 'Ganzes Bild, nichts wird abgeschnitten') : null),
-            );
-          }),
-        ),
-        h(
-          'div',
-          { className: 'mg-cropfoot' },
-          h(
-            'button',
-            {
-              type: 'button',
-              className: 'mg-link',
-              onClick: function () {
-                self.setState({ cropFokus: [50, 50] });
-              },
-            },
-            'Zurück zur Mitte',
-          ),
-          h('div', { className: 'mg-spacer' }),
-          h(
-            'button',
-            {
-              type: 'button',
-              className: 'mg-btn mg-btn--ghost',
-              onClick: function () {
-                self.closeCrop(false);
-              },
-            },
-            'Abbrechen',
-          ),
-          h(
-            'button',
-            {
-              type: 'button',
-              className: 'mg-btn mg-btn--primary',
-              onClick: function () {
-                self.closeCrop(true);
-              },
-            },
-            'Fertig',
-          ),
-        ),
-      );
     },
 
     renderTiles: function (items) {
@@ -1876,4 +2026,6 @@
   CMS.registerWidget('vorlage-muster', MusterControl);
   CMS.registerWidget('galerie-layout', LayoutControl, select.preview);
   CMS.registerWidget('galerie-handy', HandyControl);
+  CMS.registerWidget('bild', BildControl, CMS.getWidget('image').preview);
+  CMS.registerWidget('fokus', FokusControl);
 })();

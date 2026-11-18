@@ -445,7 +445,8 @@ collections:
                   - { label: Videokamera (Videografie), value: videografie }
                   - { label: Schnitt (Editing), value: editing }
                 hint: Leer lassen = kein Symbol.
-              - { name: bild, label: Bild, widget: image, choose_url: false }
+              - { name: bild, label: Bild, widget: bild, rahmen: service-karte, choose_url: false }
+              - { name: fokus, label: Ausschnitt, widget: fokus, required: false }
               - { name: beschreibung, label: Beschreibung, widget: text }
               - name: anlaesse
                 label: Ideal für
@@ -508,7 +509,8 @@ collections:
         file: content/seiten/kontakt.json
         fields:
           - { name: ueberschrift, label: Überschrift, widget: string }
-          - { name: hintergrund, label: Hintergrundbild, widget: image, choose_url: false, hint: Wird stark abgedunkelt. }
+          - { name: hintergrund, label: Hintergrundbild, widget: bild, rahmen: kontakt, choose_url: false, hint: Liegt dunkel hinter dem Formular. }
+          - { name: hintergrund_fokus, label: Ausschnitt, widget: fokus, required: false }
           - { name: direkt_titel, label: Überschrift rechts, widget: string }
           - { name: direkt_text, label: Text rechts, widget: text }
           - { name: telefon, label: Telefon / WhatsApp, widget: string, hint: 'Mit Landesvorwahl, z.B. „+32 472 80 44 61“. Gilt auch für den WhatsApp- und Anrufen-Button.' }

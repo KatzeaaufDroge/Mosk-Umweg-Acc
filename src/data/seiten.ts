@@ -32,6 +32,8 @@ export interface Service {
   // sie den kurzen Text und "Auswählen" -> vorausgefülltes Kontaktformular.
   idealFor: IdealFor[];
   image: string;
+  // Bildausschnitt aus dem Admin ("50% 12%"), siehe fokusStyle
+  imageFokus?: string;
   icon?: string;
 }
 
@@ -42,6 +44,7 @@ interface ServiceFile {
     titel: string;
     beschreibung?: string;
     bild?: string;
+    fokus?: string;
     symbol?: string;
     anlaesse?: { titel: string; text?: string }[];
   }[];
@@ -81,6 +84,7 @@ function toServices(file: ServiceFile): Service[] {
         description: k.beschreibung ?? '',
         idealFor: (k.anlaesse ?? []).filter((a) => a.titel).map((a) => ({ title: a.titel, text: a.text ?? '' })),
         image: k.bild ?? '',
+        imageFokus: k.fokus || undefined,
         icon: k.symbol ? ICONS[k.symbol] : undefined,
       };
     });
@@ -101,7 +105,7 @@ export const servicesUebersicht = servicesJson;
 export const servicesPrivat = toServicePage(servicesPrivatJson);
 export const servicesBusiness = toServicePage(servicesBusinessJson);
 
-export const kontakt = kontaktJson;
+export const kontakt = kontaktJson as typeof kontaktJson & { hintergrund_fokus?: string };
 // "+32 472 80 44 61" -> "32472804461" für wa.me und tel:
 export const kontaktNummer = kontakt.telefon.replace(/\D/g, '');
 

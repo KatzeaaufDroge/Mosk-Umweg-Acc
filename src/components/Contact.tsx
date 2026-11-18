@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import type { ContactPrefill } from '../hooks/useScrollToContact';
 import { kontakt, kontaktNummer } from '../data/seiten';
-import { optimizedSrc, optimizedSrcSet } from '../lib/images';
+import { fokusStyle, optimizedSrc, optimizedSrcSet } from '../lib/images';
 
 type Kundentyp = 'Privatperson' | 'Unternehmen';
 
@@ -138,6 +138,7 @@ export default function Contact() {
           loading="lazy"
           decoding="async"
           className="h-full w-full object-cover opacity-90"
+          style={fokusStyle(kontakt.hintergrund_fokus)}
         />
         <div className="absolute inset-0 bg-gradient-to-b from-[#111211] via-[#111211]/15 to-[#111211]" />
         <div className="absolute inset-0 bg-gradient-to-r from-[#111211]/50 via-transparent to-[#111211]/50" />
