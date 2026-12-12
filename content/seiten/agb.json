@@ -1,7 +1,7 @@
 {
   "de": {
     "titel": "Allgemeine Geschäftsbedingungen",
-    "stand": "Stand Januar 2026",
+    "stand": "Stand November 2026",
     "absaetze": [
       {
         "ueberschrift": "1. Geltungsbereich",
@@ -55,53 +55,61 @@
   },
   "en": {
     "titel": "Terms and Conditions",
-    "stand": "Valid from January 2026",
+    "stand": "Valid from November 2026",
     "absaetze": [
       {
         "ueberschrift": "1. Scope",
-        "text": "These terms apply to all contracts between MOSK unlimited, Weissenbrücke 2, 4770 Amel, Belgium and its clients (B2B and B2C)."
+        "text": "The service provider is Dmitriy Mamon, trading as MOSK unlimited, Weissenbrücke 2, 4770 Amel, Belgium, enterprise number 1029.443.083. Contact details are d.mamon@moskunlimited.be and +32 472 80 44 61. These terms apply to businesses and to consumers. Consumers are individuals acting outside their trade or profession."
       },
       {
         "ueberschrift": "2. Services",
-        "text": "MOSK unlimited provides creative services including photography, video production, graphic and logo design, web design, online and social media marketing, printing and signage, and related services. Third parties may be engaged."
+        "text": "The service provider delivers creative services, particularly photography, video production, graphic and logo design, web design, online and social media marketing, print and advertising production, and related consultancy and coordination. The service provider may engage third parties to perform the contract. The quotation sets out the scope of the services and the delivery date. If Dmitriy Mamon is booked personally, he may work with assistants. A substitute may take over the entire assignment only with the client’s prior consent."
       },
       {
-        "ueberschrift": "3. Contract formation",
-        "text": "Offers are valid for 7 days unless stated otherwise. A contract is concluded upon written confirmation or commencement of services."
+        "ueberschrift": "3. Formation of the contract",
+        "text": "Quotations are valid for 7 days unless otherwise stated. Unless an expiry date is specified, this period starts the day after the client receives the quotation. An enquiry is non-binding. The client may accept the quotation and the terms supplied in advance by email or by signing. The contract is formed when MOSK unlimited confirms the order in writing (email is sufficient) or starts the work commissioned. Terms individually agreed in the quotation or in the accepted framework agreement take precedence over these terms."
       },
       {
-        "ueberschrift": "4. Prices and down payment",
-        "text": "A 25% down payment is due upon order unless agreed otherwise."
+        "ueberschrift": "4. Prices and deposits",
+        "text": "Consumers. The total price in the quotation includes applicable VAT and all mandatory charges that can be calculated in advance. If an amount cannot reasonably be determined in advance, MOSK unlimited explains before booking how it will be calculated and what additional charges may arise. Business clients. Where the quotation gives prices excluding VAT, VAT is added at the statutory rate if the service is subject to VAT. A deposit of 25% of the agreed total price is due when the order is placed, unless otherwise agreed in writing. The deposit is credited towards the price of the individual order. Consumers who pay a deposit for goods or services to be supplied later receive a written order form with the required details, including what will be supplied, the price, the deposit paid, the balance due and the date of delivery or performance."
       },
       {
         "ueberschrift": "5. Payment terms",
-        "text": "Invoices are payable by the due date stated."
+        "text": "The quotation specifies the payment period. The invoice states the corresponding due date. If no payment period has been agreed, the statutory rules on due dates apply. Statutory rights to withhold payment, obtain a price reduction or exercise a right of set-off are preserved."
       },
       {
         "ueberschrift": "6. Late payment",
-        "text": "B2B: statutory interest and compensation according to the Belgian Act of 2 August 2002. B2C: statutory late payment interest may apply."
+        "text": "Business clients. Late payment is subject to the conditions and applicable interest rate under the Belgian Act of 2 August 2002 on late payment in commercial transactions. Where statutory late payment interest is due, MOSK unlimited is entitled to the statutory fixed sum of €40 for recovery costs. It may also claim reasonable, documented recovery costs to the extent that they exceed that sum. Consumers. If an invoice is overdue, MOSK unlimited first sends a free payment reminder on a durable medium with the information required by law. The payment period is at least 14 calendar days. It starts on the calendar day after the reminder is sent by email or on the third working day after it is sent by post. Only after this period may statutory late payment interest be charged on the outstanding amount, within the limits of Book XIX of the Belgian Code of Economic Law. Consumers are not charged a contractual flat-rate late payment fee."
       },
       {
         "ueberschrift": "7. Usage rights",
-        "text": "Usage rights are limited to the agreed purpose. Any modification, alteration, transfer or adaptation of the delivered works is prohibited without prior written consent of the contractor."
+        "text": "Unless otherwise agreed, the client receives a non-exclusive, non-transferable licence for the agreed purpose. The quotation or framework agreement specifies the channels, duration, territory, fee and credit. Depending on the project, the licence may cover the client’s own website, unpaid posts, advertisements, print runs or the use of a logo. The parties agree separately on any further use. Resizing, cropping and compression that are technically necessary for the agreed use are permitted, as are subtitles that accurately reflect the content. Agencies, printers and hosting providers engaged by the client may process the files on the client’s behalf for this purpose. They acquire no usage rights of their own. Other edits or independent use by third parties require prior written consent. Email is sufficient. Any specific licence restrictions on music, fonts or stock material are set out in the quotation before booking."
       },
       {
-        "ueberschrift": "8. References",
-        "text": "Use of work as reference is permitted only with prior consent of the client."
+        "ueberschrift": "8. Portfolio use",
+        "text": "The service provider may showcase work as an example of past projects only with the client’s prior consent. The consent should identify the selected works and the intended channels. If individuals are recognisable, the parties must also clarify the permissions required from them before publishing the work. A social media tag by the client does not in itself grant permission to use the work in a portfolio."
       },
       {
         "ueberschrift": "9. Liability",
-        "text": "Liability is limited to intent and gross negligence."
+        "text": "MOSK unlimited is liable under the applicable statutory provisions for damage caused through its own fault or the fault of anyone it engages to perform the contract. Statutory remedies for defects are preserved, including applicable consumer rights relating to goods and digital content."
       },
       {
-        "ueberschrift": "10. Applicable law and jurisdiction",
-        "text": "Belgian law applies. Jurisdiction: Eupen (Belgium). If this court is not legally competent or available, the legally competent court shall apply."
+        "ueberschrift": "10. Jurisdiction and applicable law",
+        "text": "Belgian law applies.\nBusiness clients. By accepting a quotation that refers to these terms supplied in advance, the parties agree that disputes arising out of or in connection with that contract fall within the exclusive territorial jurisdiction of the courts of the judicial district of Eupen (Belgium) that have jurisdiction over the subject matter. Mandatory rules on jurisdiction take precedence. Consumers. The statutory rules on jurisdiction apply to consumer contracts. The choice of Belgian law does not deprive consumers of the protection afforded by mandatory provisions of the law that would apply in the absence of that choice."
+      },
+      {
+        "ueberschrift": "11. Consumers’ right of withdrawal",
+        "text": "Reimbursement. If you validly withdraw, we reimburse all payments received, including the cost of the\nleast expensive standard delivery option we offered. We do so without undue delay and no later than 14\ndays after receiving your notice of withdrawal. We use the same means of payment unless we expressly\nagree otherwise with you. You will incur no fees for the reimbursement.\nReturning goods. Send or deliver the goods to the address below no later than 14 days after giving notice\nof withdrawal. It is sufficient to send the goods before the deadline. We may withhold reimbursement until\nwe receive the goods or you provide evidence of dispatch, whichever happens first, unless we have offered\nto collect them. You bear the direct cost of return only if we informed you of this before you ordered. For\ncontracts concluded away from our premises, we collect goods at our expense if we delivered them to your\nhome when the contract was concluded and they cannot normally be returned by post. You are liable for\nany loss in value only if it results from handling beyond what was needed to establish the nature,\ncharacteristics and functioning of the goods and we duly informed you of your right of withdrawal.\nCustom-made goods. The statutory exception to the right of withdrawal applies to the supply of goods\nmade to the customer’s specifications or clearly personalised. Planning a shoot to a client’s individual\nrequirements does not in itself bring the shoot within this exception for goods.\nPaid digital content not supplied on a tangible medium. The right of withdrawal ends when supply\nbegins only if you have expressly agreed in advance to supply starting during the withdrawal period,\nacknowledged that you would thereby lose your right of withdrawal, and received the legally required\ncontract confirmation from us on a durable medium."
+      },
+      {
+        "ueberschrift": "Effects of withdrawal and model form",
+        "text": "If you wish to withdraw from the contract, you may complete and return this form.\nTo Dmitriy Mamon, MOSK unlimited, Weissenbrücke 2, 4770 Amel, Belgium,\nd.mamon@moskunlimited.be\nI/We (*) hereby give notice that I/we (*) withdraw from my/our (*) contract for the sale of the following goods\n(*) / the provision of the following service (*).\n\nGoods or service\n________________________________________________________\nOrdered on (*) / received on (*)\n________________________________________________________\nFirst and last name(s) of the person(s) withdrawing\n________________________________________________________\nAddress of the person(s) withdrawing\n________________________________________________________\nDate and signature (signature required only if this form is submitted on paper)\n________________________________________________________\n\n(*) Delete as appropriate."
       }
     ]
   },
   "fr": {
     "titel": "Conditions Générales",
-    "stand": "Valable à partir de janvier 2026",
+    "stand": "Valable à partir de novembre 2026",
     "absaetze": [
       {
         "ueberschrift": "1. Champ d'application",
